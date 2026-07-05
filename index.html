@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" x-data="portfolio()" :class="{ 'dark': isDark }">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samuel Vittorio Rivaldo | IT Support & Web Developer</title>
+  <meta name="description" content="IT Support Specialist, Network Engineer, and Web Developer" />
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    
+    * { font-family: 'Inter', sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg: oklch(0.85 0.015 75);
+      --bg-card: oklch(0.90 0.01 75);
+      --bg-alt: oklch(0.82 0.012 75);
+      --fg: oklch(0.12 0.02 260);
+      --muted: oklch(0.40 0.015 260);
+      --border: oklch(0.76 0.012 75);
+      --accent: #0d9488;
+      --accent-alt: #d97706;
+      --accent-fg: #ffffff;
+    }
+
+    .dark {
+      --bg: #0a0a12;
+      --bg-card: #14141e;
+      --bg-alt: #101018;
+      --fg: oklch(0.97 0.005 85);
+      --muted: oklch(0.52 0.008 260);
+      --border: #1e1e2e;
+      --accent: #C6F10E;
+      --accent-alt: #60a5fa;
+      --accent-fg: #0a0a12;
+    }
+
+    body { background: var(--bg); color: var(--fg); transition: background 0.3s, color 0.3s; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-glass {
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bg-grid {
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+    .card-hover:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+
+    /* Skill bar */
+    .skill-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .skill-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-alt));
+      width: 0%;
+      transition: width 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .tech-badge {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+      transition: all 0.2s;
+      cursor: default;
+    }
+    .tech-badge:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 5%, transparent);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+    /* ─── ANIMATIONS ─── */
+
+    /* Fade-up — muncul saat scroll */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* Stagger delays */
+    .d1 { transition-delay: 0.05s; }
+    .d2 { transition-delay: 0.1s; }
+    .d3 { transition-delay: 0.15s; }
+    .d4 { transition-delay: 0.2s; }
+    .d5 { transition-delay: 0.25s; }
+    .d6 { transition-delay: 0.3s; }
+    .d7 { transition-delay: 0.35s; }
+    .d8 { transition-delay: 0.4s; }
+
+    /* Mobile: nonaktifkan animasi */
+    @media (max-width: 768px) {
+      .fade-up { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+
+    /* Glow pulse */
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.25; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.05); }
+    }
+    .glow-pulse { animation: glowPulse 4s ease-in-out infinite; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Section divider */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+    }
+
+    /* Project card hover zoom */
+    .project-img { transition: transform 0.5s; }
+    .project-card:hover .project-img { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+  <script>
+    // ─── Alpine.js ─────────────────────────────────
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('portfolio', () => ({
+        isDark: false,
+        scrolled: false,
+        mobileOpen: false,
+        activeSection: 'home',
+        countersAnimated: false,
+
+        init() {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark') this.isDark = true;
+          else if (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches) this.isDark = true;
+
+          // Observe fade-up elements
+          const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                // Trigger skill bars inside this section
+                entry.target.querySelectorAll('.skill-fill').forEach(bar => {
+                  if (!bar.dataset.animated) {
+                    bar.dataset.animated = 'true';
+                    setTimeout(() => { bar.style.width = bar.dataset.width || '0%'; }, 200);
+                  }
+                });
+                // Trigger counters inside this section
+                entry.target.querySelectorAll('[data-counter]').forEach(el => {
+                  if (!el.dataset.animated) {
+                    el.dataset.animated = 'true';
+                    animateCounter(el);
+                  }
+                });
+              }
+            });
+          }, { threshold: 0.15 });
+          document.querySelectorAll('.fade-up').forEach(el => fadeObserver.observe(el));
+
+          // Scroll spy
+          window.addEventListener('scroll', () => {
+            this.scrolled = window.scrollY > 50;
+            const sections = ['home','about','skills','projects','experience','certifications','contact'];
+            for (let i = sections.length - 1; i >= 0; i--) {
+              const el = document.getElementById(sections[i]);
+              if (el && el.getBoundingClientRect().top <= 150) {
+                this.activeSection = sections[i];
+                break;
+              }
+            }
+          }, { passive: true });
+        },
+
+        toggleTheme() {
+          this.isDark = !this.isDark;
+          localStorage.setItem('theme', this.isDark ? 'dark' : 'light');
+        },
+
+        scrollTo(id) {
+          this.mobileOpen = false;
+          const el = document.getElementById(id);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        },
+
+        navClass(section) {
+          return this.activeSection === section
+            ? 'text-[var(--accent)]'
+            : 'text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--accent)]/5';
+        }
+      }));
+    });
+
+    // ─── Counter Animation ─────────────────────────
+    function animateCounter(el) {
+      const target = parseFloat(el.getAttribute('data-counter'));
+      const suffix = el.getAttribute('data-suffix') || '';
+      if (!target) return;
+      const duration = 1500;
+      const start = performance.now();
+      const isFloat = target % 1 !== 0;
+      function update(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = eased * target;
+        el.textContent = isFloat ? current.toFixed(2) : Math.floor(current).toString();
+        if (progress < 1) requestAnimationFrame(update);
+        else el.textContent = target + suffix;
+      }
+      requestAnimationFrame(update);
+    }
+  </script>
+
+  <!-- ════════════════════════════════════════════
+       NAVBAR
+       ════════════════════════════════════════════ -->
+  <header
+    x-bind:class="scrolled ? 'nav-glass shadow-sm' : ''"
+    class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <button @click="scrollTo('home')" class="text-xl font-bold gradient-text hover:scale-105 transition-transform">SVR</button>
+
+        <nav class="hidden md:flex items-center gap-1">
+          <template x-for="item in [
+            {label:'Home',href:'home'},{label:'About',href:'about'},{label:'Skills',href:'skills'},
+            {label:'Projects',href:'projects'},{label:'Experience',href:'experience'},
+            {label:'Certifications',href:'certifications'},{label:'Contact',href:'contact'}
+          ]">
+            <button @click="scrollTo(item.href)" x-bind:class="navClass(item.href)" class="px-4 py-2 text-sm transition-all rounded-lg relative">
+              <span x-text="item.label"></span>
+              <span x-show="activeSection === item.href" class="absolute bottom-0 left-2 right-2 h-0.5 bg-[var(--accent)] rounded-full"></span>
+            </button>
+          </template>
+          <div class="ml-2 pl-2 border-l" style="border-color:var(--border)">
+            <button @click="toggleTheme()" class="p-2 rounded-lg hover:bg-[var(--accent)]/10 text-[var(--muted)] hover:text-[var(--accent)] transition-all">
+              <svg x-show="!isDark" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+              <svg x-show="isDark" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </button>
+          </div>
+        </nav>
+
+        <div class="flex md:hidden items-center gap-2">
+          <button @click="toggleTheme()" class="p-2 rounded-lg hover:bg-[var(--accent)]/10 text-[var(--muted)]">
+            <svg x-show="!isDark" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg x-show="isDark" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+          <button @click="mobileOpen = !mobileOpen" class="p-2 rounded-lg hover:bg-[var(--accent)]/10 text-[var(--muted)]">
+            <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg x-show="mobileOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" class="md:hidden border-b" style="border-color:var(--border);background:var(--bg)">
+      <div class="px-4 py-4 space-y-1">
+        <template x-for="item in [
+          {label:'Home',href:'home'},{label:'About',href:'about'},{label:'Skills',href:'skills'},
+          {label:'Projects',href:'projects'},{label:'Experience',href:'experience'},
+          {label:'Certifications',href:'certifications'},{label:'Contact',href:'contact'}
+        ]">
+          <button @click="scrollTo(item.href)" x-bind:class="activeSection===item.href?'text-[var(--accent)] bg-[var(--accent)]/10':'text-[var(--muted)]'" class="block w-full text-left px-4 py-3 text-sm rounded-lg" x-text="item.label"></button>
+        </template>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════
+       HERO
+       ════════════════════════════════════════════ -->
+  <section id="home" class="relative min-h-screen flex items-center pt-16 overflow-hidden">
+    <div class="absolute inset-0 bg-grid opacity-[0.03] dark:opacity-[0.05]"></div>
+    <div class="absolute top-1/4 -left-32 w-96 h-96 bg-[var(--accent)]/10 rounded-full blur-[128px] glow-pulse"></div>
+    <div class="absolute bottom-1/4 -right-32 w-96 h-96 bg-[var(--accent-alt)]/10 rounded-full blur-[128px] glow-pulse" style="animation-delay:2s"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+      <div class="grid lg:grid-cols-2 gap-12 items-center min-h-[calc(100vh-8rem)]">
+        <div class="space-y-8">
+          <!-- Badge -->
+          <div>
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium" style="background:var(--accent)/10;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent)">
+              <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse"></span>
+              Available for opportunities
+            </span>
+          </div>
+
+          <!-- Name + roles -->
+          <div class="space-y-4">
+            <h1 class="text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight leading-tight">Hi, I'm <span class="gradient-text">Samuel Vittorio</span></h1>
+            <div class="flex flex-wrap items-center gap-2 text-base sm:text-lg">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border" style="border-color:color-mix(in srgb,var(--accent) 20%,transparent);background:color-mix(in srgb,var(--accent) 5%,transparent);color:var(--accent)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg> IT Support
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border" style="border-color:color-mix(in srgb,var(--accent-alt) 20%,transparent);background:color-mix(in srgb,var(--accent-alt) 5%,transparent);color:var(--accent-alt)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg> Network Engineer
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border" style="border-color:color-mix(in srgb,var(--accent-alt) 20%,transparent);background:color-mix(in srgb,var(--accent-alt) 5%,transparent);color:var(--accent-alt)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg> Web Developer
+              </span>
+            </div>
+          </div>
+
+          <p class="text-lg leading-relaxed max-w-xl" style="color:var(--muted)">Passionate about building reliable IT infrastructure, developing web applications, and solving business problems through technology.</p>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <a href="https://drive.google.com/file/d/1GT43AnC1zL-lRIfYGKm3YrZEhtOEnS9T/view" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold transition-all hover:scale-105 active:scale-95 shadow-lg" style="background:var(--accent);color:var(--accent-fg);box-shadow:0 10px 25px -5px color-mix(in srgb,var(--accent) 25%,transparent)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> CV Indonesia
+            </a>
+            <a href="https://drive.google.com/file/d/1HEDrBI7sdnFoqzumOI4ELziYmH8WbuK4/view" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold border-2 transition-all hover:scale-105 active:scale-95" style="border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> CV English
+            </a>
+            <button @click="scrollTo('projects')" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-medium border transition-all hover:bg-[var(--accent)]/5" style="border-color:var(--border)">
+              View Projects <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 fade-up visible">
+            <div class="card card-hover p-4 transition-all duration-300 group">
+              <svg class="w-4 h-4 mb-2 transition-transform group-hover:scale-110" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <div class="text-2xl font-bold gradient-text"><span data-counter="2" data-suffix="+">0</span></div>
+              <div class="text-xs mt-0.5" style="color:var(--muted)">Experience</div>
+              <div class="text-[10px]" style="color:color-mix(in srgb,var(--muted) 50%,transparent)">Years</div>
+            </div>
+            <div class="card card-hover p-4 transition-all duration-300 group">
+              <svg class="w-4 h-4 mb-2 transition-transform group-hover:scale-110" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+              <div class="text-2xl font-bold gradient-text"><span data-counter="4" data-suffix="+">0</span></div>
+              <div class="text-xs mt-0.5" style="color:var(--muted)">Projects</div>
+              <div class="text-[10px]" style="color:color-mix(in srgb,var(--muted) 50%,transparent)">Completed</div>
+            </div>
+            <div class="card card-hover p-4 transition-all duration-300 group">
+              <svg class="w-4 h-4 mb-2 transition-transform group-hover:scale-110" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+              <div class="text-2xl font-bold gradient-text"><span data-counter="3.99">0</span></div>
+              <div class="text-xs mt-0.5" style="color:var(--muted)">GPA</div>
+              <div class="text-[10px]" style="color:color-mix(in srgb,var(--muted) 50%,transparent)">Cumulative</div>
+            </div>
+            <div class="card card-hover p-4 transition-all duration-300 group">
+              <svg class="w-4 h-4 mb-2 transition-transform group-hover:scale-110" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              <div class="text-2xl font-bold gradient-text"><span data-counter="2">0</span></div>
+              <div class="text-xs mt-0.5" style="color:var(--muted)">Certified</div>
+              <div class="text-[10px]" style="color:color-mix(in srgb,var(--muted) 50%,transparent)">Certifications</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Avatar — now visible on all screen sizes -->
+        <div class="flex items-center justify-center lg:justify-center">
+          <div class="relative">
+            <div class="absolute -inset-20 bg-gradient-to-br from-[var(--accent)]/20 via-[var(--accent-alt)]/20 to-transparent rounded-full blur-3xl glow-pulse"></div>
+            <div class="relative w-40 h-40 sm:w-64 sm:h-64 lg:w-80 lg:h-80 rounded-full border-2 overflow-hidden shadow-2xl" style="border-color:var(--border);background:var(--bg-card)">
+              <img src="files/Foto-SamuelVittorioRivaldo.png" alt="Samuel Vittorio Rivaldo" class="w-full h-full object-cover" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 hidden sm:block">
+        <div class="flex flex-col items-center gap-2" style="color:color-mix(in srgb,var(--muted) 40%,transparent)">
+          <span class="text-xs tracking-widest uppercase">Scroll</span>
+          <div class="w-5 h-8 rounded-full border flex justify-center pt-1.5" style="border-color:var(--border)">
+            <div class="w-1.5 h-2 rounded-full bg-[var(--accent)]" style="animation:bounce 1.5s infinite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-5xl mx-auto"></div>
+
+  <!-- ════════════════════════════════════════════
+       ABOUT
+       ════════════════════════════════════════════ -->
+  <section id="about" class="relative py-24 lg:py-32 overflow-hidden" style="background:var(--bg-alt)">
+    <div class="absolute inset-0 bg-grid opacity-[0.02]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="text-center mb-16 fade-up">
+        <span class="text-sm font-semibold uppercase tracking-[0.2em]" style="color:var(--accent)">About Me</span>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mt-3">Who <span class="gradient-text">I Am</span></h2>
+        <div class="w-24 h-1 rounded-full mx-auto mt-4" style="background:linear-gradient(90deg,var(--accent),var(--accent-alt))"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-16 items-start">
+        <div class="space-y-6 fade-up">
+          <div class="space-y-4 p-6 rounded-2xl border" style="background:var(--bg-card);border-color:var(--border)">
+            <p style="color:var(--muted)">I'm an IT professional with hands-on experience in IT support, network engineering, and web development. Currently working as an IT Staff at <strong>Kampoeng Semarang</strong>, I manage the full IT infrastructure while building internal tools and systems to improve operational efficiency.</p>
+            <p style="color:var(--muted)">My background spans from configuring MikroTik routers and managing network failover systems to developing full-stack web applications for attendance tracking, inventory management, and IT ticketing.</p>
+            <p style="color:var(--muted)">I hold certifications from <strong>Cisco</strong> and <strong>EC-Council</strong>, and I'm always exploring new technologies to solve real-world problems effectively.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex items-center gap-3 p-3.5 rounded-xl border card-hover transition-all group" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)">
+              <div class="p-2 rounded-lg transition-transform group-hover:scale-110" style="background:var(--accent)/10;color:var(--accent)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <div><div class="text-[10px] uppercase tracking-wider" style="color:color-mix(in srgb,var(--muted) 70%,transparent)">Based in</div><div class="text-sm font-semibold">Semarang, ID</div></div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-xl border card-hover transition-all group" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)">
+              <div class="p-2 rounded-lg transition-transform group-hover:scale-110" style="background:var(--accent)/10;color:var(--accent)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </div>
+              <div><div class="text-[10px] uppercase tracking-wider" style="color:color-mix(in srgb,var(--muted) 70%,transparent)">Experience</div><div class="text-sm font-semibold">2+ Years</div></div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-xl border card-hover transition-all group" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)">
+              <div class="p-2 rounded-lg transition-transform group-hover:scale-110" style="background:var(--accent)/10;color:var(--accent)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              </div>
+              <div><div class="text-[10px] uppercase tracking-wider" style="color:color-mix(in srgb,var(--muted) 70%,transparent)">Certs</div><div class="text-sm font-semibold">Cisco & EC</div></div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5 rounded-xl border card-hover transition-all group" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)">
+              <div class="p-2 rounded-lg transition-transform group-hover:scale-110" style="background:var(--accent)/10;color:var(--accent)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <div><div class="text-[10px] uppercase tracking-wider" style="color:color-mix(in srgb,var(--muted) 70%,transparent)">Status</div><div class="text-sm font-semibold">Open to work</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Highlights with stagger -->
+        <div class="space-y-4">
+          <div class="flex gap-4 p-4 rounded-xl border transition-all group hover:scale-[1.02] fade-up d1" style="border-color:rgb(16 185 129 / 0.2);background:linear-gradient(135deg,rgb(16 185 129 / 0.1),transparent)">
+            <div class="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:rgb(16 185 129 / 0.1)">
+              <svg class="w-5 h-5" style="color:#10b981" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+            </div>
+            <div><h3 class="font-semibold text-sm uppercase tracking-wider">IT Support</h3><p class="text-sm mt-1.5 leading-relaxed" style="color:var(--muted)">2+ years managing IT infrastructure, troubleshooting, and maintaining enterprise systems.</p></div>
+          </div>
+          <div class="flex gap-4 p-4 rounded-xl border transition-all group hover:scale-[1.02] fade-up d2" style="border-color:rgb(59 130 246 / 0.2);background:linear-gradient(135deg,rgb(59 130 246 / 0.1),transparent)">
+            <div class="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:rgb(59 130 246 / 0.1)">
+              <svg class="w-5 h-5" style="color:#3b82f6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0"/></svg>
+            </div>
+            <div><h3 class="font-semibold text-sm uppercase tracking-wider">Network Engineering</h3><p class="text-sm mt-1.5 leading-relaxed" style="color:var(--muted)">Experienced with MikroTik, TCP/IP, VLAN, failover systems, and network monitoring.</p></div>
+          </div>
+          <div class="flex gap-4 p-4 rounded-xl border transition-all group hover:scale-[1.02] fade-up d3" style="border-color:rgb(139 92 246 / 0.2);background:linear-gradient(135deg,rgb(139 92 246 / 0.1),transparent)">
+            <div class="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:rgb(139 92 246 / 0.1)">
+              <svg class="w-5 h-5" style="color:#8b5cf6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+            </div>
+            <div><h3 class="font-semibold text-sm uppercase tracking-wider">Web Development</h3><p class="text-sm mt-1.5 leading-relaxed" style="color:var(--muted)">Building full-stack web applications with Laravel, Django, and modern frameworks.</p></div>
+          </div>
+          <div class="flex gap-4 p-4 rounded-xl border transition-all group hover:scale-[1.02] fade-up d4" style="border-color:rgb(245 158 11 / 0.2);background:linear-gradient(135deg,rgb(245 158 11 / 0.1),transparent)">
+            <div class="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:rgb(245 158 11 / 0.1)">
+              <svg class="w-5 h-5" style="color:#f59e0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+            </div>
+            <div><h3 class="font-semibold text-sm uppercase tracking-wider">Database Management</h3><p class="text-sm mt-1.5 leading-relaxed" style="color:var(--muted)">Proficient in MySQL, database design, optimization, and data analysis.</p></div>
+          </div>
+          <div class="flex gap-4 p-4 rounded-xl border transition-all group hover:scale-[1.02] fade-up d5" style="border-color:rgb(244 63 94 / 0.2);background:linear-gradient(135deg,rgb(244 63 94 / 0.1),transparent)">
+            <div class="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform" style="background:rgb(244 63 94 / 0.1)">
+              <svg class="w-5 h-5" style="color:#f43f5e" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div><h3 class="font-semibold text-sm uppercase tracking-wider">Data Analysis</h3><p class="text-sm mt-1.5 leading-relaxed" style="color:var(--muted)">Transforming raw data into actionable insights using Python and Excel.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-5xl mx-auto"></div>
+
+  <!-- ════════════════════════════════════════════
+       SKILLS
+       ════════════════════════════════════════════ -->
+  <section id="skills" class="relative py-24 lg:py-32">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--accent)]/[0.02] to-transparent"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 fade-up">
+        <span class="text-sm font-semibold uppercase tracking-wider" style="color:var(--accent)">Skills & Expertise</span>
+        <h2 class="text-3xl sm:text-4xl font-bold mt-2">What I <span class="gradient-text">Bring</span></h2>
+        <div class="w-24 h-1 rounded-full mx-auto mt-4" style="background:linear-gradient(90deg,var(--accent),var(--accent-alt))"></div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+        <!-- IT Support -->
+        <div class="card p-6 fade-up">
+          <h3 class="font-semibold text-sm uppercase tracking-wider mb-4" style="color:var(--accent)">IT Support</h3>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Hardware Troubleshooting</span><span class="font-mono text-xs" style="color:var(--accent)">90%</span></div><div class="skill-track"><div class="skill-fill" data-width="90%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">System Administration</span><span class="font-mono text-xs" style="color:var(--accent)">85%</span></div><div class="skill-track"><div class="skill-fill" data-width="85%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Help Desk Management</span><span class="font-mono text-xs" style="color:var(--accent)">88%</span></div><div class="skill-track"><div class="skill-fill" data-width="88%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">IT Asset Management</span><span class="font-mono text-xs" style="color:var(--accent)">82%</span></div><div class="skill-track"><div class="skill-fill" data-width="82%"></div></div></div>
+          </div>
+        </div>
+        <!-- Networking -->
+        <div class="card p-6 fade-up d2">
+          <h3 class="font-semibold text-sm uppercase tracking-wider mb-4" style="color:var(--accent)">Networking</h3>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">MikroTik</span><span class="font-mono text-xs" style="color:var(--accent)">85%</span></div><div class="skill-track"><div class="skill-fill" data-width="85%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">TCP/IP & VLAN</span><span class="font-mono text-xs" style="color:var(--accent)">85%</span></div><div class="skill-track"><div class="skill-fill" data-width="85%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Network Monitoring</span><span class="font-mono text-xs" style="color:var(--accent)">80%</span></div><div class="skill-track"><div class="skill-fill" data-width="80%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Failover Systems</span><span class="font-mono text-xs" style="color:var(--accent)">78%</span></div><div class="skill-track"><div class="skill-fill" data-width="78%"></div></div></div>
+          </div>
+        </div>
+        <!-- Web Development -->
+        <div class="card p-6 fade-up d3">
+          <h3 class="font-semibold text-sm uppercase tracking-wider mb-4" style="color:var(--accent)">Web Development</h3>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Laravel</span><span class="font-mono text-xs" style="color:var(--accent)">80%</span></div><div class="skill-track"><div class="skill-fill" data-width="80%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Django</span><span class="font-mono text-xs" style="color:var(--accent)">75%</span></div><div class="skill-track"><div class="skill-fill" data-width="75%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">PHP / Python</span><span class="font-mono text-xs" style="color:var(--accent)">80%</span></div><div class="skill-track"><div class="skill-fill" data-width="80%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">REST API</span><span class="font-mono text-xs" style="color:var(--accent)">78%</span></div><div class="skill-track"><div class="skill-fill" data-width="78%"></div></div></div>
+          </div>
+        </div>
+        <!-- Database & Data -->
+        <div class="card p-6 fade-up d4">
+          <h3 class="font-semibold text-sm uppercase tracking-wider mb-4" style="color:var(--accent)">Database & Data</h3>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">MySQL</span><span class="font-mono text-xs" style="color:var(--accent)">80%</span></div><div class="skill-track"><div class="skill-fill" data-width="80%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Database Design</span><span class="font-mono text-xs" style="color:var(--accent)">75%</span></div><div class="skill-track"><div class="skill-fill" data-width="75%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Data Analysis</span><span class="font-mono text-xs" style="color:var(--accent)">70%</span></div><div class="skill-track"><div class="skill-fill" data-width="70%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span style="color:var(--muted)">Excel</span><span class="font-mono text-xs" style="color:var(--accent)">75%</span></div><div class="skill-track"><div class="skill-fill" data-width="75%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Badges with stagger -->
+      <div class="text-center fade-up">
+        <h3 class="text-sm font-medium mb-6" style="color:var(--muted)">Technologies I Work With</h3>
+        <div class="flex flex-wrap justify-center gap-3">
+          <span class="tech-badge fade-up d1">Laravel</span>
+          <span class="tech-badge fade-up d2">Django</span>
+          <span class="tech-badge fade-up d3">PHP</span>
+          <span class="tech-badge fade-up d4">Python</span>
+          <span class="tech-badge fade-up d1">MySQL</span>
+          <span class="tech-badge fade-up d2">MikroTik</span>
+          <span class="tech-badge fade-up d3">TCP/IP</span>
+          <span class="tech-badge fade-up d4">REST API</span>
+          <span class="tech-badge fade-up d1">Excel</span>
+          <span class="tech-badge fade-up d2">JavaScript</span>
+          <span class="tech-badge fade-up d3">React</span>
+          <span class="tech-badge fade-up d4">Tailwind CSS</span>
+          <span class="tech-badge fade-up d1">Docker</span>
+          <span class="tech-badge fade-up d2">Linux</span>
+          <span class="tech-badge fade-up d3">Git</span>
+          <span class="tech-badge fade-up d4">HTML/CSS</span>
+          <span class="tech-badge fade-up d1">Bootstrap</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-5xl mx-auto"></div>
+
+  <!-- ════════════════════════════════════════════
+       PROJECTS
+       ════════════════════════════════════════════ -->
+  <section id="projects" class="relative py-24 lg:py-32" style="background:var(--bg-alt)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 fade-up">
+        <span class="text-sm font-semibold uppercase tracking-wider" style="color:var(--accent)">My Work</span>
+        <h2 class="text-3xl sm:text-4xl font-bold mt-2">Featured <span class="gradient-text">Projects</span></h2>
+        <p class="mt-3 max-w-lg mx-auto" style="color:var(--muted)">Real applications I've built to solve business problems and improve operational efficiency.</p>
+        <div class="w-24 h-1 rounded-full mx-auto mt-4" style="background:linear-gradient(90deg,var(--accent),var(--accent-alt))"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <!-- Attendance -->
+        <div class="card overflow-hidden card-hover transition-all duration-500 project-card fade-up d1">
+          <div class="h-48 overflow-hidden" style="background:var(--bg-card)">
+            <img src="files/Screenshot-AttendanceApp.png" alt="Attendance System" class="w-full h-full object-cover object-top project-img" />
+          </div>
+          <div class="p-5 space-y-3">
+            <h3 class="font-semibold">Attendance System</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">Web-based attendance system with face recognition, geolocation, and hardware integration for accurate employee tracking.</p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Laravel</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">MySQL</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Face Recognition</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Geolocation</span>
+            </div>
+          </div>
+        </div>
+        <!-- Ticketing -->
+        <div class="card overflow-hidden card-hover transition-all duration-500 project-card fade-up d2">
+          <div class="h-48 overflow-hidden" style="background:var(--bg-card)">
+            <img src="files/Screenshot-TicketingApp.png" alt="IT Ticketing System" class="w-full h-full object-cover object-top project-img" />
+          </div>
+          <div class="p-5 space-y-3">
+            <h3 class="font-semibold">IT Ticketing System</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">Documentation and tracking system for IT issues and solutions, streamlining help desk operations across the organization.</p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Laravel</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">MySQL</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Bootstrap</span>
+            </div>
+          </div>
+        </div>
+        <!-- Failover -->
+        <div class="card overflow-hidden card-hover transition-all duration-500 project-card fade-up d3">
+          <div class="h-48 overflow-hidden" style="background:var(--bg-card)">
+            <img src="files/Screenshot-NetworkMonitoring.png" alt="Failover Monitoring" class="w-full h-full object-cover object-top project-img" />
+          </div>
+          <div class="p-5 space-y-3">
+            <h3 class="font-semibold">Failover Monitoring</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">Network failover monitoring system using MikroTik, Telegram bot integration, email alerts, and Netwatch for automatic failover detection.</p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">MikroTik</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Telegram Bot</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Netwatch</span>
+            </div>
+          </div>
+        </div>
+        <!-- Inventory -->
+        <div class="card overflow-hidden card-hover transition-all duration-500 project-card fade-up d4">
+          <div class="h-48 overflow-hidden" style="background:var(--bg-card)">
+            <img src="files/Screenshot-InventoryApp.png" alt="Inventory System" class="w-full h-full object-cover object-top project-img" />
+          </div>
+          <div class="p-5 space-y-3">
+            <h3 class="font-semibold">Inventory System</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">Complete inventory management with stock tracking, purchase calculation, sales analysis, and automated low-stock reminders.</p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Laravel</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">MySQL</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Chart.js</span>
+              <span class="px-2.5 py-1 text-xs rounded-md" style="background:var(--accent)/10;color:var(--accent)">Excel</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-5xl mx-auto"></div>
+
+  <!-- ════════════════════════════════════════════
+       EXPERIENCE
+       ════════════════════════════════════════════ -->
+  <section id="experience" class="relative py-24 lg:py-32">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--accent)]/[0.02] to-transparent"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 fade-up">
+        <span class="text-sm font-semibold uppercase tracking-wider" style="color:var(--accent)">Career</span>
+        <h2 class="text-3xl sm:text-4xl font-bold mt-2">Work <span class="gradient-text">Experience</span></h2>
+        <div class="w-24 h-1 rounded-full mx-auto mt-4" style="background:linear-gradient(90deg,var(--accent),var(--accent-alt))"></div>
+      </div>
+
+      <div class="relative max-w-3xl mx-auto">
+        <div class="absolute left-8 top-0 bottom-0 w-px" style="background:var(--border)"></div>
+
+        <!-- Experience 1 -->
+        <div class="relative pl-20 mb-12 fade-up">
+          <div class="absolute left-6 top-1 w-4 h-4 rounded-full border-4 -translate-x-1/2" style="background:var(--accent);border-color:var(--bg)"></div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium mb-3" style="background:var(--accent)/10;color:var(--accent);border:1px solid var(--accent)/20">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> 2024 - Present
+          </div>
+          <div class="card p-6 hover:border-[var(--accent)]/20 transition-all">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background:var(--accent)/10">
+                <svg class="w-5 h-5" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              </div>
+              <div><h3 class="font-semibold text-lg">IT Staff</h3><p class="text-sm" style="color:var(--muted)">Kampoeng Semarang</p></div>
+            </div>
+            <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Managing full IT infrastructure, developing internal web applications, network maintenance, and providing technical support for daily operations.</p>
+            <ul class="space-y-2">
+              <li class="flex items-start gap-2 text-sm" style="color:var(--muted)"><span class="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent)"></span>Developed attendance system with face recognition</li>
+              <li class="flex items-start gap-2 text-sm" style="color:var(--muted)"><span class="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent)"></span>Implemented network failover monitoring</li>
+              <li class="flex items-start gap-2 text-sm" style="color:var(--muted)"><span class="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent)"></span>Built IT ticketing system for issue tracking</li>
+              <li class="flex items-start gap-2 text-sm" style="color:var(--muted)"><span class="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent)"></span>Managed server and network infrastructure</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Experience 2 -->
+        <div class="relative pl-20 fade-up d2">
+          <div class="absolute left-6 top-1 w-4 h-4 rounded-full border-4 -translate-x-1/2" style="background:var(--accent);border-color:var(--bg)"></div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium mb-3" style="background:var(--accent)/10;color:var(--accent);border:1px solid var(--accent)/20">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> 2020 - 2021
+          </div>
+          <div class="card p-6 hover:border-[var(--accent)]/20 transition-all">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background:var(--accent)/10">
+                <svg class="w-5 h-5" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              </div>
+              <div><h3 class="font-semibold text-lg">Logistic Staff</h3><p class="text-sm" style="color:var(--muted)">PT Omni Electrindo</p></div>
+            </div>
+            <p class="text-sm leading-relaxed mb-4" style="color:var(--muted)">Managed inventory and logistics operations, coordinated supply chain processes, and implemented inventory tracking systems.</p>
+            <ul class="space-y-2">
+              <li class="flex items-start gap-2 text-sm" style="color:var(--muted)"><span class="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent)"></span>Inventory management and tracking</li>
+              <li class="flex items-start gap-2 text-sm" style="color:var(--muted)"><span class="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent)"></span>Supply chain coordination</li>
+              <li class="flex items-start gap-2 text-sm" style="color:var(--muted)"><span class="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style="background:var(--accent)"></span>Data analysis for stock optimization</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-5xl mx-auto"></div>
+
+  <!-- ════════════════════════════════════════════
+       CERTIFICATIONS
+       ════════════════════════════════════════════ -->
+  <section id="certifications" class="relative py-24 lg:py-32" style="background:var(--bg-alt)">
+    <div class="absolute inset-0 bg-grid opacity-[0.02]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="text-center mb-16 fade-up">
+        <span class="text-sm font-semibold uppercase tracking-[0.2em]" style="color:var(--accent)">Certifications</span>
+        <h2 class="text-3xl sm:text-4xl font-bold mt-2">Professional <span class="gradient-text">Credentials</span></h2>
+        <div class="w-24 h-1 rounded-full mx-auto mt-4" style="background:linear-gradient(90deg,var(--accent),var(--accent-alt))"></div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <a href="https://drive.google.com/file/d/1yzHu_sFR6XERDbGr_RheU-4EkIsF70f4/view" target="_blank" rel="noopener noreferrer" class="card p-6 text-center hover:border-[var(--accent)]/30 transition-all group fade-up d1">
+          <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform" style="background:var(--accent)/10">
+            <svg class="w-6 h-6" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          </div>
+          <h3 class="font-semibold">CND</h3>
+          <p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)">Certified Network Defender — EC-Council</p>
+          <span class="text-xs mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all" style="color:var(--accent)">View Certificate →</span>
+        </a>
+        <a href="https://drive.google.com/file/d/13DSY4TTzawg8ZupupbxDMavIcT13mp_o/view" target="_blank" rel="noopener noreferrer" class="card p-6 text-center hover:border-[var(--accent)]/30 transition-all group fade-up d2">
+          <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform" style="background:var(--accent)/10">
+            <svg class="w-6 h-6" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          </div>
+          <h3 class="font-semibold">Cisco 1</h3>
+          <p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)">Introduction to Networks — Cisco</p>
+          <span class="text-xs mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all" style="color:var(--accent)">View Certificate →</span>
+        </a>
+        <a href="https://drive.google.com/file/d/1N2ha_vOAtVMsq7UX2sG9rVpRDvR5nMiP/view" target="_blank" rel="noopener noreferrer" class="card p-6 text-center hover:border-[var(--accent)]/30 transition-all group fade-up d3">
+          <div class="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform" style="background:var(--accent)/10">
+            <svg class="w-6 h-6" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          </div>
+          <h3 class="font-semibold">Cisco 2</h3>
+          <p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)">Switching, Routing, Wireless Essentials — Cisco</p>
+          <span class="text-xs mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all" style="color:var(--accent)">View Certificate →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider max-w-5xl mx-auto"></div>
+
+  <!-- ════════════════════════════════════════════
+       CONTACT
+       ════════════════════════════════════════════ -->
+  <section id="contact" class="relative py-24 lg:py-32" style="background:var(--bg-alt)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 fade-up">
+        <span class="text-sm font-semibold uppercase tracking-wider" style="color:var(--accent)">Get In Touch</span>
+        <h2 class="text-3xl sm:text-4xl font-bold mt-2">Let's <span class="gradient-text">Connect</span></h2>
+        <p class="mt-3 max-w-lg mx-auto" style="color:var(--muted)">Interested in working together? Feel free to reach out through any of the platforms below.</p>
+        <div class="w-24 h-1 rounded-full mx-auto mt-4" style="background:linear-gradient(90deg,var(--accent),var(--accent-alt))"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-12 max-w-4xl mx-auto">
+        <div class="space-y-4">
+          <a href="mailto:samuelvitorior@gmail.com" target="_blank" class="flex items-center gap-4 p-4 rounded-xl border transition-all group fade-up d1" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div class="w-12 h-12 rounded-lg flex items-center justify-center transition-all group-hover:scale-110" style="background:var(--accent)/10">
+              <svg class="w-5 h-5" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div class="flex-1"><div class="text-xs" style="color:var(--muted)">Email</div><div class="text-sm font-medium">samuelvitorior@gmail.com</div></div>
+            <svg class="w-4 h-4 transition-all group-hover:translate-x-1" style="color:var(--muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/samuel-vittorio-rivaldo-385099342" target="_blank" class="flex items-center gap-4 p-4 rounded-xl border transition-all group fade-up d2" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div class="w-12 h-12 rounded-lg flex items-center justify-center transition-all group-hover:scale-110" style="background:var(--accent)/10">
+              <svg class="w-5 h-5" style="color:var(--accent)" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </div>
+            <div class="flex-1"><div class="text-xs" style="color:var(--muted)">LinkedIn</div><div class="text-sm font-medium">Samuel Vittorio Rivaldo</div></div>
+            <svg class="w-4 h-4 transition-all group-hover:translate-x-1" style="color:var(--muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </a>
+          <a href="https://github.com/samuelvittorior" target="_blank" class="flex items-center gap-4 p-4 rounded-xl border transition-all group fade-up d3" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div class="w-12 h-12 rounded-lg flex items-center justify-center transition-all group-hover:scale-110" style="background:var(--accent)/10">
+              <svg class="w-5 h-5" style="color:var(--accent)" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            </div>
+            <div class="flex-1"><div class="text-xs" style="color:var(--muted)">GitHub</div><div class="text-sm font-medium">github.com/samuelvittorior</div></div>
+            <svg class="w-4 h-4 transition-all group-hover:translate-x-1" style="color:var(--muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </a>
+          <a href="https://wa.me/6282242193181" target="_blank" class="flex items-center gap-4 p-4 rounded-xl border transition-all group fade-up d4" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div class="w-12 h-12 rounded-lg flex items-center justify-center transition-all group-hover:scale-110" style="background:var(--accent)/10">
+              <svg class="w-5 h-5" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            </div>
+            <div class="flex-1"><div class="text-xs" style="color:var(--muted)">WhatsApp</div><div class="text-sm font-medium">+62 822-4219-3181</div></div>
+            <svg class="w-4 h-4 transition-all group-hover:translate-x-1" style="color:var(--muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          </a>
+        </div>
+
+        <div class="p-8 rounded-xl border fade-up" style="border-color:var(--border);background:color-mix(in srgb,var(--bg-card) 50%,transparent)">
+          <h3 class="font-semibold text-lg mb-4">Send me a message</h3>
+          <p class="text-sm mb-6" style="color:var(--muted)">Prefer email? I typically respond within 24 hours. For urgent matters, reach me on WhatsApp.</p>
+          <div class="space-y-4">
+            <div class="flex items-center gap-3 text-sm" style="color:var(--muted)">
+              <svg class="w-4 h-4" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg> Semarang, Indonesia
+            </div>
+            <div class="flex items-center gap-3 text-sm" style="color:var(--muted)">
+              <svg class="w-4 h-4" style="color:var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg> samuelvitorior@gmail.com
+            </div>
+          </div>
+          <div class="mt-6 pt-6 border-t" style="border-top-color:var(--border)">
+            <p class="text-xs" style="color:var(--muted)">Currently open to new opportunities. Let's build something great together.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════
+       FOOTER
+       ════════════════════════════════════════════ -->
+  <footer class="border-t py-8" style="border-top-color:var(--border)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-sm" style="color:var(--muted)">&copy; 2026 Samuel Vittorio Rivaldo. All rights reserved.</div>
+        <div class="text-xs" style="color:var(--muted)">Built with HTML + Tailwind CSS + Alpine.js</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
